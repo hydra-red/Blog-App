@@ -26,7 +26,7 @@ const Footer = () => {
                 }`
               }
               key={category}
-              to={`/posts/categories/${category.toLowerCase()}`}
+              to={`/posts/categories/${category}`}
             >
               {category}
             </NavLink>

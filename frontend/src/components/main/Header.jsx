@@ -3,7 +3,7 @@ import { Link, NavLink } from "react-router";
 import { VscChromeClose, VscMenu } from "react-icons/vsc";
 
 const Header = () => {
-  const id = null;
+  const id = 1;
   const [menuOpen, setMenuOpen] = useState(false);
   const navItems = [
     { to: `/profile/${id}`, label: "Hello World" },
