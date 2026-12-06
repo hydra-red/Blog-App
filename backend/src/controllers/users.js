@@ -14,7 +14,7 @@ async function registerUser(req, res, next) {
     const { name, email, password, confirmPassword } = req.body;
 
     if (!name || !email || !password || !confirmPassword) {
-      return next(HttpError("Please fill all the fields", 422)); //400 bad request 422 is unprocessable entity
+      return next(new HttpError("Please fill all the fields", 422)); //400 bad request 422 is unprocessable entity
     }
 
     const emailLowerCase = email.toLowerCase();

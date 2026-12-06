@@ -14,4 +14,6 @@ connectDB().then(() => {
   app.listen(port, () => {
     console.log(`Server is runing on http://localhost:${port}`);
   });
+}).catch((err)=>{
+  console.log("Error connecting to MongoDB",err)
 });
