@@ -35,8 +35,8 @@ async function registerUser(req, res, next) {
 
     const newUser = await User.create({
       name,
-      email:emailLowerCase,
-      password
+      email: emailLowerCase,
+      password,
     });
 
     if (!newUser) {
@@ -55,8 +55,38 @@ async function registerUser(req, res, next) {
   }
 }
 
-function loginUser(req, res) {
-  res.json({ message: "Login user route" });
+async function loginUser(req, res, next) {
+  try {
+    const { email, password } = req.body;
+
+    if (!email || !password) {
+      return next(
+        new HttpError("Fields are empty. Please Enter valid credentials", 422),
+      );
+    }
+
+    const emailLowerCase = email.toLowerCase();
+
+    const user = await User.find({ email: emailLowerCase });
+
+    if (!user) {
+      return next(new HttpError("No user found", 422));
+    }
+
+    const checkPassword = user.comparePassword(password);
+
+    if (!checkPassword) {
+      return next(new HttpError("Invalid Credentials", 422));
+    }
+
+    const accessToken = await user.generateAccessToken();
+
+    return res
+      .status(201)
+      .json("User logged in successfully", accessToken, user);
+  } catch (error) {
+    return next(new HttpError("Error while Signning Up the User", 500));
+  }
 }
 
 function getUser(req, res) {
