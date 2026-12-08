@@ -1,5 +1,5 @@
 import route from "express";
-import {getPosts} from "../controllers/posts.js"
+import {getPosts} from "../controllers/posts.controllers.js"
 
 const router = route.Router();
 

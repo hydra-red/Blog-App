@@ -1,6 +1,12 @@
 import HttpError from "../models/error.models.js";
 import User from "../models/user.models.js";
 
+const option = {
+  // options for the cookie to be set in the response
+  httpOnly: true,
+  secure: true,
+};
+
 async function registerUser(req, res, next) {
   // get data from the request body
   // check if the data is complete
@@ -37,7 +43,7 @@ async function registerUser(req, res, next) {
       name,
       email: emailLowerCase,
       password,
-    });
+    }); // select method is used to exclude the password field from the response
 
     if (!newUser) {
       return next(
@@ -48,8 +54,8 @@ async function registerUser(req, res, next) {
     console.log("User created successfully", newUser);
 
     return res
-      .status(201)
-      .json({ message: "User created successfully", user: newUser });
+      .status(201) // 201 is the status code for created
+      .json({ message: "User created successfully", newUser });
   } catch (error) {
     return next(new HttpError("User Registeration failed", 500));
   }
@@ -67,13 +73,13 @@ async function loginUser(req, res, next) {
 
     const emailLowerCase = email.toLowerCase();
 
-    const user = await User.find({ email: emailLowerCase });
+    const user = await User.findOne({ email: emailLowerCase });
 
     if (!user) {
       return next(new HttpError("No user found", 422));
     }
 
-    const checkPassword = user.comparePassword(password);
+    const checkPassword = await user.comparePassword(password);
 
     if (!checkPassword) {
       return next(new HttpError("Invalid Credentials", 422));
@@ -81,16 +87,41 @@ async function loginUser(req, res, next) {
 
     const accessToken = await user.generateAccessToken();
 
+    const loggedInUser = await User.findById(user._id).select("-password");
+
     return res
-      .status(201)
-      .json("User logged in successfully", accessToken, user);
+      .status(200)
+      .cookie("accessToken", accessToken, option) // set the access token in the cookie with httpOnly and secure options
+      .json({
+        message: "User logged in successfully",
+        accessToken,
+        loggedInUser,
+      });
   } catch (error) {
     return next(new HttpError("Error while Signning Up the User", 500));
   }
 }
 
-function getUser(req, res) {
-  res.json({ message: "User route is working" });
+async function getUser(req, res, next) {
+  try {
+    const { id } = req.params;
+
+    if (!id) {
+      return next(new HttpError("No User Id Provided", 422));
+    }
+
+    const user = await User.findById(id).select("-password"); // select method is used to exclude the password field from the response
+
+    if (!user) {
+      return next(new HttpError("Invalid User Id Provided", 422));
+    }
+
+    return res.status(200).json({ message: "USer found SuccessFully", user }); // 200 is the status code for ok 
+  } catch (error) {
+    return next(
+      new HttpError("Something went wrong while getting the User", 500),
+    );
+  }
 }
 
 function changeAvatar(req, res) {

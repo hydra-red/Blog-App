@@ -7,7 +7,7 @@ const notFound = (req, res, next) => {
 
 // Error handler middleware what is called when next(error) is called in the notFound middleware or in any other middleware
 const errorHandler = (err, req, res, next) => {
-  console.log(res.headersSent);
+  console.log("Error Handler",res.headersSent);
   if (res.headersSent) {
     return next(err);
   }
