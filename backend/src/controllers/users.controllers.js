@@ -1,5 +1,8 @@
 import HttpError from "../models/error.models.js";
 import User from "../models/user.models.js";
+import path from "path";
+import fs from "fs";
+import { randomUUID } from "crypto";
 
 const option = {
   // options for the cookie to be set in the response
@@ -116,7 +119,7 @@ async function getUser(req, res, next) {
       return next(new HttpError("Invalid User Id Provided", 422));
     }
 
-    return res.status(200).json({ message: "USer found SuccessFully", user }); // 200 is the status code for ok 
+    return res.status(200).json({ message: "USer found SuccessFully", user }); // 200 is the status code for ok
   } catch (error) {
     return next(
       new HttpError("Something went wrong while getting the User", 500),
@@ -124,16 +127,91 @@ async function getUser(req, res, next) {
   }
 }
 
-function changeAvatar(req, res) {
-  res.json({ message: "change avatar user route" });
+async function changeAvatar(req, res, next) {
+  try {
+    if (!req.files?.avatar) {
+      return next(new HttpError("Please upload an image file", 422));
+    }
+
+    const user = await User.findById(req.user.id);
+
+    if (!user) {
+      return next(new HttpError("Authentication Error", 422));
+    }
+
+    if (user.avatar) {
+      fs.unlink( // delete the previous avatar file from the uploads folder
+        path.join(import.meta.dirname, "..", "..", "uploads", user.avatar), // path.join() is used to join the path of the uploads folder and the avatar file name
+        (err) => {
+          if (err) {
+            return next(new HttpError(err));
+          }
+        },
+      );
+    }
+
+    const { avatar } = req.files;
+
+    if (avatar.size > 500000) {
+      return next(new HttpError("Avatar size in greater then 500kb", 422));
+    }
+
+    const filename =
+      avatar.name.split(".")?.[0] +
+      randomUUID() +
+      "." +
+      avatar.name.split(".")?.[avatar.name.split(".")?.length - 1];
+
+    avatar.mv( // move the uploaded avatar file to the uploads folder with a unique name using randomUUID() to avoid overwriting existing files
+      path.join(import.meta.dirname, "..", "..", "uploads",filename),
+      (err) => {
+        if (err) {
+          return next(new HttpError(err));
+        }
+      },
+    );
+
+    const updatedUserAvatar = await User.findByIdAndUpdate(
+      user,
+      { avatar: filename },
+      { returnDocument: "after" },
+    ).select("-password");
+
+    if (!updatedUserAvatar) {
+      return next(new HttpError("Error while update Avatar in database", 500));
+    }
+
+    res
+      .status(200)
+      .json({ message: "Avatar Updated Successfully", updatedUserAvatar });
+      
+  } catch (error) {
+    return next(
+      new HttpError(`Error While Updating the Avatar ${error.message}`, 500),
+    );
+  }
 }
 
-function editUser(req, res) {
+async function editUser(req, res, next) {
   res.json({ message: "edit user route" });
 }
 
-function getAuthors(req, res) {
-  res.json({ message: "Authors route" });
+async function getAuthors(req, res, next) {
+  try {
+    const authors = await User.find().select("-password");
+
+    if (!authors) {
+      return next(new HttpError("Authors not found", 500));
+    }
+
+    return res
+      .status(200)
+      .json({ message: "Authors fetched Successfully", authors });
+  } catch (error) {
+    return next(
+      new HttpError(`Error while getting Authors : ${error.message}`, 500),
+    );
+  }
 }
 
 export { registerUser, loginUser, getUser, changeAvatar, editUser, getAuthors };
