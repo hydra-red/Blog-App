@@ -140,7 +140,8 @@ async function changeAvatar(req, res, next) {
     }
 
     if (user.avatar) {
-      fs.unlink( // delete the previous avatar file from the uploads folder
+      fs.unlink(
+        // delete the previous avatar file from the uploads folder
         path.join(import.meta.dirname, "..", "..", "uploads", user.avatar), // path.join() is used to join the path of the uploads folder and the avatar file name
         (err) => {
           if (err) {
@@ -162,8 +163,9 @@ async function changeAvatar(req, res, next) {
       "." +
       avatar.name.split(".")?.[avatar.name.split(".")?.length - 1];
 
-    avatar.mv( // move the uploaded avatar file to the uploads folder with a unique name using randomUUID() to avoid overwriting existing files
-      path.join(import.meta.dirname, "..", "..", "uploads",filename),
+    avatar.mv(
+      // move the uploaded avatar file to the uploads folder with a unique name using randomUUID() to avoid overwriting existing files
+      path.join(import.meta.dirname, "..", "..", "uploads", filename),
       (err) => {
         if (err) {
           return next(new HttpError(err));
@@ -184,7 +186,6 @@ async function changeAvatar(req, res, next) {
     res
       .status(200)
       .json({ message: "Avatar Updated Successfully", updatedUserAvatar });
-      
   } catch (error) {
     return next(
       new HttpError(`Error While Updating the Avatar ${error.message}`, 500),
@@ -193,7 +194,51 @@ async function changeAvatar(req, res, next) {
 }
 
 async function editUser(req, res, next) {
-  res.json({ message: "edit user route" });
+  try {
+    const { name, email, password, newPassword } = req.body;
+
+    if (!name || !email || !password || !newPassword) {
+      return next(new HttpError("Empty feilds", 422));
+    }
+
+    const emailToLowerCase = email.toLowerCase();
+    const user = await User.findById(req.user.id);
+
+    if (!user) {
+      return next(new HttpError("User Not found", 400));
+    }
+
+    const checkEmail = await User.findOne({
+      email: emailToLowerCase,
+      _id: { $ne: user._id },
+    });
+
+    if (checkEmail) {
+      return next(new HttpError("User already exit", 422));
+    }
+
+    const passwordCheck = await user.comparePassword(password);
+
+    if (!passwordCheck) {
+      return next(new HttpError("Incorrect password Entered", 422));
+    }
+
+    user.name = name;
+    user.email = emailToLowerCase;
+    user.password = newPassword;
+
+    await user.save();
+
+    const newUserDetials = await User.findById(user._id).select("-password");
+
+    res
+      .status(200)
+      .json({ message: "User details updated successfully", newUserDetials });
+  } catch (error) {
+    return next(
+      new HttpError("Something went wrong while updating User details", 500),
+    );
+  }
 }
 
 async function getAuthors(req, res, next) {
