@@ -60,7 +60,7 @@ async function registerUser(req, res, next) {
       .status(201) // 201 is the status code for created
       .json({ message: "User created successfully", newUser });
   } catch (error) {
-    return next(new HttpError("User Registeration failed", 500));
+    return next(new HttpError(`ser Registeration failed ${error.message}`, 500));
   }
 }
 
@@ -101,7 +101,7 @@ async function loginUser(req, res, next) {
         loggedInUser,
       });
   } catch (error) {
-    return next(new HttpError("Error while Signning Up the User", 500));
+    return next(new HttpError(`Error while Signning Up the User ${error.message}`, 500));
   }
 }
 
@@ -122,7 +122,7 @@ async function getUser(req, res, next) {
     return res.status(200).json({ message: "USer found SuccessFully", user }); // 200 is the status code for ok
   } catch (error) {
     return next(
-      new HttpError("Something went wrong while getting the User", 500),
+      new HttpError(`Something went wrong while getting the User ${error.message}`, 500),
     );
   }
 }
@@ -236,7 +236,7 @@ async function editUser(req, res, next) {
       .json({ message: "User details updated successfully", newUserDetials });
   } catch (error) {
     return next(
-      new HttpError("Something went wrong while updating User details", 500),
+      new HttpError(`Something went wrong while updating User details ${error.message}`, 500),
     );
   }
 }
