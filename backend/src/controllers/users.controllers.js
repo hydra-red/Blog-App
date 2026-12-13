@@ -21,7 +21,7 @@ async function registerUser(req, res, next) {
 
   try {
     const { name, email, password, confirmPassword } = req.body;
-
+    
     if (!name || !email || !password || !confirmPassword) {
       return next(new HttpError("Please fill all the fields", 422)); //400 bad request 422 is unprocessable entity
     }
@@ -59,8 +59,9 @@ async function registerUser(req, res, next) {
     return res
       .status(201) // 201 is the status code for created
       .json({ message: "User created successfully", newUser });
+
   } catch (error) {
-    return next(new HttpError(`ser Registeration failed ${error.message}`, 500));
+    return next(new HttpError(`User Registeration failed ${error.message}`, 500));
   }
 }
 
