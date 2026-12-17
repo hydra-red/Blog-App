@@ -15,11 +15,16 @@ import {
   Register,
   UserProfile,
 } from "./pages";
+import { UserContextProvider } from "./context/UserContext.jsx";
 
 const router = createBrowserRouter([
   {
     path: "/",
-    Component: Layout,
+    element: (
+      <UserContextProvider>
+        <Layout />
+      </UserContextProvider>
+    ),
     errorElement: <ErrorPage />,
     children: [
       { index: true, Component: Home },
