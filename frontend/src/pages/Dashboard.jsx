@@ -1,8 +1,20 @@
-import { useState } from "react";
-import { Link, useParams } from "react-router";
+import { useState, useEffect } from "react";
+import { Link, useParams, useNavigate } from "react-router";
 import { DUMMY_POSTS } from "../components/posts/postsData.js";
+import { useUserContext } from "../context/UserContext.jsx";
 
 const Dashboard = () => {
+
+   // Authorization Check
+  const { user } = useUserContext();
+  const navigate = useNavigate();
+  useEffect(() => {
+    if (!user) {
+      console.log(user);
+      navigate("/login");
+    }
+  }, []);
+
   const { id } = useParams();
   const [deletedPostIds, setDeletedPostIds] = useState(() => new Set());
   const posts = DUMMY_POSTS.filter(

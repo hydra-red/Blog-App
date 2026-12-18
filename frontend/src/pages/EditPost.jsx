@@ -1,11 +1,23 @@
-import { useState, useRef } from "react";
+import { useState, useRef, useEffect } from "react";
 import { FiCheck, FiEdit2 } from "react-icons/fi";
 import { VscAddSmall } from "react-icons/vsc";
-import ReactQuill from "react-quill-new"
-import 'react-quill-new/dist/quill.snow.css';
+import ReactQuill from "react-quill-new";
+import "react-quill-new/dist/quill.snow.css";
+import { useUserContext } from "../context";
+import { useNavigate } from "react-router";
 
 
 const EditPost = () => {
+  // Authorization Check
+  const { user } = useUserContext();
+  const navigate = useNavigate();
+  useEffect(() => {
+    if (!user) {
+      console.log(user);
+      navigate("/login");
+    }
+  }, []);
+
   const [thumbnail, setThumbnail] = useState("");
   const [previewThumbnail, setPreviewThumbnail] = useState("");
   const [title, setTitle] = useState("");
@@ -26,23 +38,30 @@ const EditPost = () => {
   ];
 
   const modules = {
-  toolbar: [
-    [{ header: [1, 2, 3, false] }],
-    ['bold', 'italic', 'underline', 'strike'],
-    [{ list: 'ordered' }, { list: 'bullet' }],
-    ['link', 'image', 'blockquote', 'code-block'],
-    ['clean'], // Removes formatting
-  ],
-};
+    toolbar: [
+      [{ header: [1, 2, 3, false] }],
+      ["bold", "italic", "underline", "strike"],
+      [{ list: "ordered" }, { list: "bullet" }],
+      ["link", "image", "blockquote", "code-block"],
+      ["clean"], // Removes formatting
+    ],
+  };
 
-const formats = [
-  'header',
-  'bold', 'italic', 'underline', 'strike',
-  'color', 'background',
-  'list',
-  'align',
-  'link', 'image', 'blockquote', 'code-block',
-];
+  const formats = [
+    "header",
+    "bold",
+    "italic",
+    "underline",
+    "strike",
+    "color",
+    "background",
+    "list",
+    "align",
+    "link",
+    "image",
+    "blockquote",
+    "code-block",
+  ];
 
   function handleImage(event) {
     const file = event.target.files?.[0];
@@ -168,7 +187,12 @@ const formats = [
 
           <label className="form-control w-full">
             <span className="label-text mb-2 font-semibold">Content</span>
-          <ReactQuill modules={modules} formats={formats} value={content} onChange={setContent}/>
+            <ReactQuill
+              modules={modules}
+              formats={formats}
+              value={content}
+              onChange={setContent}
+            />
           </label>
 
           <button

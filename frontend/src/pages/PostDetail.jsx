@@ -1,7 +1,6 @@
 import { Link, useParams } from "react-router";
 import PostAuthor from "../components/posts/PostAuthor.jsx";
 import { DUMMY_POSTS } from "../components/posts/postsData.js";
-
 const PostDetail = () => {
   const { id } = useParams();
   const post = DUMMY_POSTS.find((item) => item.id === Number(id));

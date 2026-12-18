@@ -15,7 +15,7 @@ app.use(express.urlencoded({ extended: true })); // Extended: true allows for ri
 app.use(cors({ credentials: true, origin:process.env.CORS_ORIGIN})); // credentials: true allows cookies to be sent with requests
 app.use(cookieParser());
 app.use(upload()); // express-fileupload is a middleware for handling file uploads
-app.use("/uploads", express.static(__dirname + "./uploads")); // express.static() is a built-in middleware function in Express. It serves static files and is based on serve-static. Here we are serving the uploads folder as a static folder so that we can access the uploaded files from the frontend
+app.use("/uploads", express.static(__dirname + "/uploads")); // express.static() is a built-in middleware function in Express. It serves static files and is based on serve-static. Here we are serving the uploads folder as a static folder so that we can access the uploaded files from the frontend
 app.use("/api/v1/users", userRoutes);
 app.use("/api/v1/posts", postRoutes);
 

@@ -15,7 +15,7 @@ const router = route.Router();
 router.post("/register", registerUser);
 router.post("/login", loginUser);
 router.get("/logout", authJWT, logout);
-router.get("/:id", authJWT, getUser);
+router.get("/:id", getUser);
 router.get("/", authJWT, getAuthors);
 router.post("/change-avatar", authJWT, changeAvatar);
 router.patch("/edit-user", authJWT, editUser);
